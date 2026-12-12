@@ -75,7 +75,7 @@ describe('scrapeSource', () => {
     await scrapeSource(SOURCE);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe('https://api.firecrawl.dev/v1/scrape');
+    expect(url).toBe('https://api.firecrawl.dev/v2/scrape');
     expect(init.method).toBe('POST');
     expect(init.headers['Authorization']).toBe('Bearer fc-test');
     expect(init.headers['Content-Type']).toBe('application/json');
