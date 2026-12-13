@@ -24,7 +24,7 @@ const FEEDS = [
   { name: 'Build Australia',            url: 'https://www.buildaustralia.com.au/all-news/' }
 ];
 
-const FIRECRAWL_ENDPOINT = 'https://api.firecrawl.dev/v1/scrape';
+const FIRECRAWL_ENDPOINT = 'https://api.firecrawl.dev/v2/scrape';
 const DEFAULT_MODEL = 'claude-sonnet-5-5';
 
 const EXTRACTION_PROMPT = `You are extracting recent news articles from a scraped news/index page for an Australian trades industry feed (plumbers, electricians, builders, allied trades).
@@ -66,7 +66,7 @@ async function verifyOne(feed) {
     const res = await fetch(FIRECRAWL_ENDPOINT, {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${firecrawlKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url: feed.url, formats: ['markdown'], onlyMainContent: true })
+      body: JSON.stringify({ url: feed.url, formats: ['markdown'], onlyMainContent: true, maxAge: 0 })
     });
     if (!res.ok) {
       return { name: feed.name, ok: false, items: 0, error: `Firecrawl ${res.status}`, ms: Date.now() - start };

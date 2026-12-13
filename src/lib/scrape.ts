@@ -1,7 +1,7 @@
 // Firecrawl + Claude scrape adapter for non-RSS content sources.
 //
 // Two-step pipeline per source:
-//   1. POST the index URL to Firecrawl /v1/scrape -> get cleaned markdown.
+//   1. POST the index URL to Firecrawl /v2/scrape -> get cleaned markdown.
 //   2. Send the markdown to Claude with an extraction prompt -> JSON list of articles.
 //
 // Returns the same shape as the (forthcoming) RSS adapter so the cron pipeline
@@ -22,7 +22,9 @@ export interface ScrapedItem {
 }
 
 const CONTENT_CAP = 500;
-const FIRECRAWL_ENDPOINT = 'https://api.firecrawl.dev/v1/scrape';
+const FIRECRAWL_ENDPOINT = 'https://api.firecrawl.dev/v2/scrape';
+// v2 serves cached pages up to 2 days old by default; news index pages need fresher.
+const FIRECRAWL_MAX_AGE_MS = 60 * 60 * 1000;
 const DEFAULT_MODEL = 'claude-sonnet-5-5';
 
 const ExtractedArticleSchema = z.object({
@@ -80,7 +82,8 @@ export async function scrapeSource(
       body: JSON.stringify({
         url: source.url,
         formats: ['markdown'],
-        onlyMainContent: true
+        onlyMainContent: true,
+        maxAge: FIRECRAWL_MAX_AGE_MS
       }),
       signal: opts.signal
     });
